@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="generator" content="Crystal Docs 1.2.2">
-<meta name="crystal_docs.project_version" content="main">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.0.0">
 <meta name="crystal_docs.project_name" content="nbchannel">
 
 
@@ -13,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="nbchannel">
-  <title>NBChannel(T) - nbchannel main</title>
+  <title>NBChannel(T) - nbchannel 1.0.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "";
   </script>
@@ -22,9 +23,14 @@
 
 <svg class="hidden">
   <symbol id="octicon-link" viewBox="0 0 16 16">
-    <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
   </symbol>
 </svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
 <div class="sidebar">
   <div class="sidebar-header">
     <div class="search-box">
@@ -39,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        main
+        1.0.0
       </span>
     </div>
   </div>
@@ -65,13 +71,38 @@
 <div class="main-content">
 <h1 class="type-name">
 
-  <span class="kind">class</span> NBChannel(T)
+  <span class="kind">
+    class
+  </span> NBChannel(T)
 
 </h1>
 
 
   <ul class="superclass-hierarchy"><li class="superclass"><a href="NBChannel.html">NBChannel(T)</a></li><li class="superclass">Channel(T)</li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
 
+
+
+
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>A <code>Channel</code> with an unbounded buffer: <code>#send</code> never waits for a receiver or
+for buffer space (up to <code><a href="NBChannel.html#MAX_BUFFERED">MAX_BUFFERED</a></code> buffered values), and <code><a href="NBChannel.html#receive%3F%3AT%7CNil-instance-method">#receive?</a></code>
+never blocks.</p>
+<p>Everything except <code><a href="NBChannel.html#receive%3F%3AT%7CNil-instance-method">#receive?</a></code> is inherited from <code>Channel</code>, including blocking
+<code>#receive</code>, <code>#close</code>, iteration and <code>select</code>. NBChannel only changes the
+buffer: it is always present and has (practically) no capacity limit, so the
+stock send path always has room to append.</p>
+<pre><code class="language-crystal">channel <span class="o">=</span> <span class="t">NBChannel</span>(<span class="t">String</span>).new
+channel.send <span class="s">&quot;a&quot;</span> <span class="c"># returns immediately, even with no receiver</span>
+channel.receive? <span class="c"># =&gt; &quot;a&quot;</span>
+channel.receive? <span class="c"># =&gt; nil (empty; does not block)</span></code></pre>
 
 
 
@@ -98,9 +129,7 @@
   </h2>
   
     
-      <a href="https://github.com/wyhaines/nbchannel.cr/blob/ea6517a837270361695244d14c4b03d84660f113/src/nbchannel.cr#L1" target="_blank">
-        nbchannel.cr
-      </a>
+      nbchannel.cr
     
     <br/>
   
@@ -119,8 +148,20 @@
   
   <dl>
     
+      <dt class="entry-const" id="MAX_BUFFERED">
+        <strong>MAX_BUFFERED</strong> = <code><span class="n">1</span> <span class="o">&lt;&lt;</span> <span class="n">30</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The most values the channel will buffer. <code>Deque</code> grows by doubling an
+<code>Int32</code> capacity, so it cannot hold more than this. Using it as the inherited
+channel capacity makes a sender wait, as it would on a full buffered
+<code>Channel</code>, instead of overflowing the deque while the channel lock is held.</p>
+      </dd>
+      
+    
       <dt class="entry-const" id="VERSION">
-        <strong>VERSION</strong> = <code><span class="s">&quot;0.1.0&quot;</span></code>
+        <strong>VERSION</strong> = <code><span class="s">&quot;1.0.0&quot;</span></code>
       </dt>
       
     
@@ -128,6 +169,7 @@
 
 
 
+  
   <h2>
     <a id="constructors" class="anchor" href="#constructors">
   <svg class="octicon-link" aria-hidden="true">
@@ -146,9 +188,11 @@
   </ul>
 
 
+  
 
+  
 
-
+  
   <h2>
     <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
   <svg class="octicon-link" aria-hidden="true">
@@ -160,9 +204,9 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#receive%3F%3AT%3F-instance-method" class="signature"><strong>#receive?</strong> : T?</a>
+        <a href="#receive%3F%3AT%7CNil-instance-method" class="signature"><strong>#receive?</strong> : T | Nil</a>
         
-          <div class="summary"><p>Receives a value from the channel.</p></div>
+          <div class="summary"><p>Returns the next buffered value, or <code>nil</code> right away if there is none.</p></div>
         
       </li>
     
@@ -170,43 +214,76 @@
 
 
 
+  <div class="methods-inherited">
+    
+      
 
 
-<div class="methods-inherited">
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
   
-    
-
-
-    
-
-
-    
-
-
-  
-    
-
-
-    
-
-
-    
-
-
-  
-    
-
-
-    
-
-
-    
-
-
-  
-</div>
-
-
   <h2>
     <a id="constructor-detail" class="anchor" href="#constructor-detail">
   <svg class="octicon-link" aria-hidden="true">
@@ -227,16 +304,16 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/wyhaines/nbchannel.cr/blob/ea6517a837270361695244d14c4b03d84660f113/src/nbchannel.cr#L4" target="_blank">View source</a>]
-        
       </div>
     </div>
   
 
 
+  
 
+  
 
-
+  
   <h2>
     <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
   <svg class="octicon-link" aria-hidden="true">
@@ -246,34 +323,33 @@
     Instance Method Detail
   </h2>
   
-    <div class="entry-detail" id="receive?:T?-instance-method">
+    <div class="entry-detail" id="receive?:T|Nil-instance-method">
       <div class="signature">
         
-        def <strong>receive?</strong> : T?
+        def <strong>receive?</strong> : T | Nil
 
-        <a class="method-permalink" href="#receive%3F%3AT%3F-instance-method">#</a>
+        <a class="method-permalink" href="#receive%3F%3AT%7CNil-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-            <div class="doc-inherited">
-              Description copied from class Channel(T)
-            </div>
-          
-          <p>Receives a value from the channel.
-If there is a value waiting, it is returned immediately. Otherwise, this method blocks until a value is sent to the channel.</p>
-<p>Returns <code>nil</code> if the channel is closed or closes while waiting for receive.</p>
+          <p>Returns the next buffered value, or <code>nil</code> right away if there is none.</p>
+<p>Unlike <code>Channel#receive?</code>, this never blocks: <code>nil</code> means either that the
+channel is empty or that it is closed and drained. To tell them apart,
+check <code>#closed?</code> <em>before</em> polling: once it is <code>true</code> nothing new can be
+sent, so a <code>nil</code> from a following <code><a href="NBChannel.html#receive%3F%3AT%7CNil-instance-method">#receive?</a></code> means drained. (Checking it
+after a <code>nil</code> poll can miss a value sent just before the close.) Avoid
+nilable <code>T</code>, since a buffered <code>nil</code> looks the same.</p>
+<p>Inside <code>select</code>, <code>when channel.receive?</code> keeps the stock <code>select</code>
+behavior: it waits unless another branch is ready or there is an <code>else</code>.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/wyhaines/nbchannel.cr/blob/ea6517a837270361695244d14c4b03d84660f113/src/nbchannel.cr#L30" target="_blank">View source</a>]
-        
       </div>
     </div>
   
-
 
 
 

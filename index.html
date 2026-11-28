@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="generator" content="Crystal Docs 1.2.2">
-<meta name="crystal_docs.project_version" content="main">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.0.0">
 <meta name="crystal_docs.project_name" content="nbchannel">
 
 
@@ -13,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="nbchannel">
-  <title>nbchannel main</title>
+  <title>nbchannel 1.0.0</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -22,9 +23,14 @@
 
 <svg class="hidden">
   <symbol id="octicon-link" viewBox="0 0 16 16">
-    <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
   </symbol>
 </svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
 <div class="sidebar">
   <div class="sidebar-header">
     <div class="search-box">
@@ -39,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        main
+        1.0.0
       </span>
     </div>
   </div>
@@ -67,7 +73,7 @@
     <use href="#octicon-link"/>
   </svg>
 </a>nbchannel</h1>
-<p><img src="https://img.shields.io/github/workflow/status/wyhaines/nbchannel.cr/NBChannel.cr%20CI?style=for-the-badge&amp;logo=GitHub" alt="Send.cr CI" />
+<p><img src="https://img.shields.io/github/actions/workflow/status/wyhaines/nbchannel.cr/ci.yml?branch=main&amp;style=for-the-badge&amp;logo=GitHub" alt="NBChannel.cr CI" />
 <a href="https://github.com/wyhaines/nbchannel.cr/releases"><img src="https://img.shields.io/github/release/wyhaines/nbchannel.cr.svg?style=for-the-badge" alt="GitHub release" /></a>
 <img src="https://img.shields.io/github/commits-since/wyhaines/nbchannel.cr/latest?style=for-the-badge" alt="GitHub commits since latest release (by SemVer)" /></p>
 <p>This is a subclass of the standard Crystal Channel to make it into a non-blocking Channel implementation. The normal Crystal Channel blocks on receive, and on send if the channel the channel has no buffer, or if the fixed-size buffer is full. This non-blocking channel implementation makes it possible to send and receive messages asynchronously, with no blocking on either receive or send.</p>
@@ -76,6 +82,7 @@
     <use href="#octicon-link"/>
   </svg>
 </a>Installation</h2>
+<p>Requires Crystal 1.0.0 or newer.</p>
 <ol>
 <li>
 <p>Add the dependency to your <code>shard.yml</code>:</p>
@@ -94,14 +101,14 @@
 </a>Usage</h2>
 <pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;nbchannel&quot;</span></code></pre>
 <p>An instance of <code><a href="NBChannel.html">NBChannel</a></code> is created in almost exactly the same way as standard Crystal <code>Channel</code>. The only difference is that an <code><a href="NBChannel.html">NBChannel</a></code> has infinite capacity, so there is no capacity argument to <code>#new</code>.</p>
-<pre><code class="language-crystal">channel <span class="o">=</span> <span class="t">NBChannel</span>(<span class="t">String</span>).<span class="k">new</span></code></pre>
-<p>Once created, any Fiber/Thread should be able to <code>#send</code> to an <code><a href="NBChannel.html">NBChannel</a></code> without ever blocking on the send.</p>
+<pre><code class="language-crystal">channel <span class="o">=</span> <span class="t">NBChannel</span>(<span class="t">String</span>).new</code></pre>
+<p>Once created, any fiber can <code>#send</code> to an <code><a href="NBChannel.html">NBChannel</a></code> without blocking. In a multi-threaded program, using execution contexts or <code>-Dpreview_mt</code>, that includes fibers running on other threads.</p>
 <pre><code class="language-crystal">channel.send(<span class="s">&quot;I am a message.&quot;</span>)</code></pre>
 <p>Messages can be received from a channel in a blocking or a nonblocking manner.</p>
-<pre><code class="language-crystal">channel <span class="o">=</span> <span class="t">NBChannel</span>(<span class="t">String</span>).<span class="k">new</span>
+<pre><code class="language-crystal">channel <span class="o">=</span> <span class="t">NBChannel</span>(<span class="t">String</span>).new
 spawn channel.send(<span class="s">&quot;I am a message.&quot;</span>)
 msg <span class="o">=</span> channel.receive <span class="c"># This will block until a message is sent.</span></code></pre>
-<pre><code class="language-crystal">channel <span class="o">=</span> <span class="t">NBChannel</span>(<span class="t">String</span>).<span class="k">new</span>
+<pre><code class="language-crystal">channel <span class="o">=</span> <span class="t">NBChannel</span>(<span class="t">String</span>).new
 spawn <span class="k">do</span>
   x <span class="o">=</span> rand.seconds <span class="o">*</span> <span class="n">1.0</span>
   puts <span class="s">&quot;sleeping </span><span class="i">#{</span>x<span class="i">}</span><span class="s">&quot;</span>
@@ -113,14 +120,33 @@ y <span class="o">=</span> rand.seconds
 puts <span class="s">&quot;waiting </span><span class="i">#{</span>y<span class="i">}</span><span class="s">&quot;</span>
 sleep y
 
-puts channel.receive? || <span class="s">&quot;You escaped the trap!&quot;</span></code></pre>
+puts channel.receive? <span class="o">||</span> <span class="s">&quot;You escaped the trap!&quot;</span></code></pre>
+<p><code>#receive?</code> returns <code>nil</code> both when the channel is empty and when it is closed and drained. To tell the two apart, check <code>#closed?</code> <em>before</em> polling. Once it returns <code>true</code>, nothing new can be sent, so a <code>nil</code> from a following <code>#receive?</code> means the channel is drained. Checking <code>#closed?</code> after a <code>nil</code> poll can miss a message that was sent just before the close:</p>
+<pre><code class="language-crystal">loop <span class="k">do</span>
+  closed <span class="o">=</span> channel.closed?
+  <span class="k">if</span> msg <span class="o">=</span> channel.receive?
+    handle(msg)
+  <span class="k">elsif</span> closed
+    <span class="k">break</span> <span class="c"># closed and drained</span>
+  <span class="k">else</span>
+    <span class="t">Fiber</span>.<span class="k">yield</span> <span class="c"># empty for now</span>
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<p>For the same reason, avoid nilable message types: a buffered <code>nil</code> can't be told apart from an empty channel.</p>
+<p>Everything other than <code>#receive?</code> behaves like a standard <code>Channel</code>:</p>
+<ul>
+<li><code>#receive</code> blocks until a message arrives, and raises <code>Channel::ClosedError</code> once the channel is closed and drained.</li>
+<li><code>#close</code> stops new sends. Messages already buffered can still be received, in order.</li>
+<li><code><a href="NBChannel.html">NBChannel</a></code> works with <code>select</code>, <code>Channel.receive_first</code>, and <code>Channel.send_first</code>. Inside <code>select</code>, <code>when channel.receive?</code> follows the standard <code>select</code> rules: it waits unless another branch is ready or the <code>select</code> has an <code>else</code>.</li>
+</ul>
+<p>The buffer grows as needed, up to <code><a href="NBChannel.html#MAX_BUFFERED">NBChannel::MAX_BUFFERED</a></code> (2³⁰) messages. That is the most a <code>Deque</code> can hold. If a channel ever reaches that limit, <code>#send</code> waits for a receiver to make room, like a full buffered <code>Channel</code>.</p>
 <h2><a id="contributing" class="anchor" href="#contributing">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
 </a>Contributing</h2>
 <ol>
-<li>Fork it (<a href="https://github.com/wyhaines/nbchannel/fork">https://github.com/wyhaines/nbchannel/fork</a>)</li>
+<li>Fork it (<a href="https://github.com/wyhaines/nbchannel.cr/fork">https://github.com/wyhaines/nbchannel.cr/fork</a>)</li>
 <li>Create your feature branch (<code>git checkout -b my-new-feature</code>)</li>
 <li>Commit your changes (<code>git commit -am 'Add some feature'</code>)</li>
 <li>Push to the branch (<code>git push origin my-new-feature</code>)</li>
