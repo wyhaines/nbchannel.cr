@@ -9,24 +9,56 @@ on:
     branches: [ main ]
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     container:
-      image: crystallang/crystal
+      image: crystallang/crystal:latest
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Install dependencies
       run: shards install
     - name: Run tests
       run: crystal spec -t -s
+    - name: Run tests (-Dpreview_mt)
+      run: crystal spec -Dpreview_mt
+    - name: Run tests (-Dwithout_mt)
+      run: crystal spec -Dwithout_mt
     - name: Run Ameba
-      run: bin/ameba
+      run: |
+        mkdir -p bin
+        crystal build -o bin/ameba lib/ameba/bin/ameba.cr
+        bin/ameba
+
+  # The oldest supported Crystal. Its image is too old (glibc 2.27) to run
+  # current JavaScript actions, so run it with docker from the host instead.
+  test-oldest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Run tests on Crystal 1.0.0
+      run: docker run --rm -v "$PWD:/w" -w /w crystallang/crystal:1.0.0 crystal spec
+
+  docs:
+    needs: [test, test-oldest]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    container:
+      image: crystallang/crystal:latest
+
+    steps:
+    - uses: actions/checkout@v7
     - name: Build docs
       run: crystal docs
     - name: Deploy
-      uses: peaceiris/actions-gh-pages@v3
+      if: github.event_name != 'pull_request'
+      uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         publish_dir: ./docs

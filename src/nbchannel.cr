@@ -1,87 +1,46 @@
+# A `Channel` with an unbounded buffer: `#send` never waits for a receiver or
+# for buffer space (up to `MAX_BUFFERED` buffered values), and `#receive?`
+# never blocks.
+#
+# Everything except `#receive?` is inherited from `Channel`, including blocking
+# `#receive`, `#close`, iteration and `select`. NBChannel only changes the
+# buffer: it is always present and has (practically) no capacity limit, so the
+# stock send path always has room to append.
+#
+# ```
+# channel = NBChannel(String).new
+# channel.send "a" # returns immediately, even with no receiver
+# channel.receive? # => "a"
+# channel.receive? # => nil (empty; does not block)
+# ```
 class NBChannel(T) < Channel(T)
-  VERSION = "0.1.0"
+  VERSION = "1.0.0"
+
+  # The most values the channel will buffer. `Deque` grows by doubling an
+  # `Int32` capacity, so it cannot hold more than this. Using it as the inherited
+  # channel capacity makes a sender wait, as it would on a full buffered
+  # `Channel`, instead of overflowing the deque while the channel lock is held.
+  MAX_BUFFERED = 1 << 30
 
   def initialize
-    @capacity = 0
-    @closed = false
-
-    @senders = Crystal::PointerLinkedList(Sender(T)).new
-    @receivers = Crystal::PointerLinkedList(Receiver(T)).new
-
+    super(0)
+    @capacity = MAX_BUFFERED
     @queue = Deque(T).new
   end
 
-  protected def send_internal(value : T)
-    if @closed
-      DeliveryState::Closed
-    elsif receiver_ptr = dequeue_receiver
-      receiver_ptr.value.data = value
-      receiver_ptr.value.state = DeliveryState::Delivered
-      receiver_ptr.value.fiber.enqueue
-
-      DeliveryState::Delivered
-    else
-      (queue = @queue) && queue << value
-
-      DeliveryState::Delivered
-    end
-  end
-
+  # Returns the next buffered value, or `nil` right away if there is none.
+  #
+  # Unlike `Channel#receive?`, this never blocks: `nil` means either that the
+  # channel is empty or that it is closed and drained. To tell them apart,
+  # check `#closed?` *before* polling: once it is `true` nothing new can be
+  # sent, so a `nil` from a following `#receive?` means drained. (Checking it
+  # after a `nil` poll can miss a value sent just before the close.) Avoid
+  # nilable `T`, since a buffered `nil` looks the same.
+  #
+  # Inside `select`, `when channel.receive?` keeps the stock `select`
+  # behavior: it waits unless another branch is ready or there is an `else`.
   def receive? : T?
-    receive_impl(nonblocking: true) { return nil }
-  end
-
-  private def receive_impl(nonblocking : Bool = false, &)
-    receiver = Receiver(T).new
-
-    @lock.lock
-
-    state, value = receive_internal
-
-    case state
-    in .delivered?
-      @lock.unlock
-      raise "BUG: Unexpected UseDefault value for delivered receive" if value.is_a?(UseDefault)
-      value
-    in .closed?
-      @lock.unlock
-      yield
-    in .none?
-      if nonblocking
-        yield
-      else
-        receiver.fiber = Fiber.current
-        @receivers.push pointerof(receiver)
-        @lock.unlock
-
-        Crystal::Scheduler.reschedule
-
-        case receiver.state
-        in .delivered?
-          receiver.data
-        in .closed?
-          yield
-        in .none?
-          raise "BUG: Fiber was awaken without channel delivery state set"
-        end
-      end
-    end
-  end
-
-  protected def receive_internal
-    if (queue = @queue) && !queue.empty?
-      deque_value = queue.shift
-      if sender_ptr = dequeue_sender
-        queue << sender_ptr.value.data
-        sender_ptr.value.state = DeliveryState::Delivered
-        sender_ptr.value.fiber.enqueue
-      end
-
-      {DeliveryState::Delivered, deque_value}
-    elsif @closed
-      {DeliveryState::Closed, UseDefault.new}
-    else
-      {DeliveryState::None, UseDefault.new}
-    end
+    state, value = @lock.sync { receive_internal }
+    value.as(T) if state.delivered?
   end
 end
